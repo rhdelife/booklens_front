@@ -1,193 +1,56 @@
-# BookLens2
+# BookLens
 
-React + Vite 기반의 독서 관리 애플리케이션입니다.
+읽은 책과 읽은 시간을 기록하고, 다음에 읽을 책을 추천받는 독서 관리 웹 서비스예요.
 
-## 🚀 빠른 시작
+[서비스 열기](https://booklens-front.vercel.app) · [백엔드 저장소](https://github.com/rhdelife/booklens_back)
 
-### 1. 의존성 설치
+![BookLens 홈 화면](docs/home.png)
+
+## 할 수 있는 일
+
+- **내 서재**: 책을 검색해 담고, 읽은 페이지와 진행률을 기록해요.
+- **독서 시간 기록**: 시작과 끝을 눌러 읽은 시간을 재고, 끝낼 때 마지막 페이지를 적어요.
+- **독서 달력**: 날짜를 누르면 그날 읽은 기록을 볼 수 있어요.
+- **독서 성향 배지**: 쌓인 기록을 바탕으로 '지식 수집가', '감성 소설러' 같은 성향을 보여 줘요.
+- **AI 도서 추천**: 책 제목과 좋아하는 장르를 넣으면 추천 도서와 이유를 알려 줘요.
+- **커뮤니티**: 완독한 책의 후기를 올리고 좋아요와 댓글을 남겨요.
+- **읽기 환경**: 백색소음과 다크 모드를 지원해요.
+
+![AI 도서 추천 화면](docs/recommend.png)
+
+## 구성
+
+| 영역 | 사용한 것 |
+|---|---|
+| 화면 | React 19, Vite, React Router, Tailwind CSS |
+| 서버 | Express, TypeScript, Prisma, PostgreSQL ([booklens_back](https://github.com/rhdelife/booklens_back)) |
+| 외부 API | Google Books API, OpenAI API |
+| 로그인 | 이메일, Google OAuth |
+| 배포 | Vercel, Render |
+
+## 실행하기
 
 ```bash
 npm install
+npm run dev
 ```
 
-### 2. 환경 변수 설정
-
-프로젝트 루트에 `.env.local` 파일을 생성하고 다음 내용을 추가하세요:
+루트에 `.env.local`을 만들고 값을 채워 주세요.
 
 ```env
-# 백엔드 API URL
 VITE_API_BASE_URL=http://localhost:3000/api
-
-# Supabase 설정 (선택사항 - Supabase 인증 사용 시)
-VITE_SUPABASE_URL=https://ueffydcywfamsxdiggym.supabase.co
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-
-# Google Books API 키
 VITE_GOOGLE_BOOKS_API_KEY=your_google_books_api_key
-
-# Kakao Map JavaScript 키
-VITE_KAKAO_MAP_KEY=your_kakao_map_key
 ```
 
-### 3. 개발 서버 실행
+서버도 로컬에서 띄우려면 [백엔드 README](https://github.com/rhdelife/booklens_back#readme)를 참고하세요.
 
-```bash
-npm run dev
+## 폴더
+
+```text
+src/
+  pages/       홈, 서재, 커뮤니티, 추천, 로그인 화면
+  components/  달력, 독서 시작·종료 창, 배지 등
+  contexts/    로그인, 다크 모드, 백색소음 상태
+  services/    백엔드 API 호출
+  utils/       독서 기록과 성향 계산
 ```
-
-서버가 `http://localhost:5173`에서 실행됩니다.
-
-## 📁 프로젝트 구조
-
-```
-booklens2/
-├── src/
-│   ├── components/          # 재사용 가능한 컴포넌트
-│   │   ├── Navbar.jsx
-│   │   ├── BookCard.jsx
-│   │   └── ...
-│   ├── contexts/           # React Context
-│   │   └── AuthContext.jsx # 인증 상태 관리
-│   ├── lib/                # 외부 라이브러리 연동
-│   │   ├── supabase.js     # Supabase 클라이언트
-│   │   ├── googleBooksApi.js
-│   │   └── data4libraryApi.js
-│   ├── pages/              # 페이지 컴포넌트
-│   │   ├── HomePage.jsx
-│   │   ├── LoginPage.jsx
-│   │   └── ...
-│   ├── services/           # API 서비스 레이어
-│   │   ├── api.js          # 백엔드 API 연동
-│   │   ├── supabaseAuth.js # Supabase 인증
-│   │   ├── mockAuth.js     # 임시 인증 (개발용)
-│   │   └── oauth.js        # OAuth 연동
-│   ├── utils/              # 유틸리티 함수
-│   │   ├── apiConfig.js    # API 설정
-│   │   └── validation.js  # 유효성 검사
-│   ├── App.jsx             # 메인 앱 컴포넌트
-│   └── main.jsx            # 진입점
-├── public/                  # 정적 파일
-├── .env.local              # 환경 변수 (git에 포함하지 않음)
-├── package.json
-└── README.md
-```
-
-## 🔐 인증 시스템
-
-프로젝트는 3단계 폴백 인증 시스템을 사용합니다:
-
-1. **Supabase 인증** (우선) - Supabase Auth 사용
-2. **백엔드 API 인증** - Express 백엔드 서버 사용
-3. **임시 인증 (Mock)** - 로컬 스토리지 기반 (개발/테스트용)
-
-### Supabase 인증 설정
-
-1. Supabase 대시보드에서 프로젝트 생성
-2. SQL Editor에서 `supabase-setup.sql` 실행
-3. `.env.local`에 Supabase URL과 Anon Key 설정
-
-### 백엔드 API 인증 설정
-
-1. 백엔드 서버 실행 (`booklens2-backend`)
-2. `.env.local`에 `VITE_API_BASE_URL` 설정
-
-## 🔗 백엔드 연동
-
-### 백엔드 서버 실행
-
-```bash
-cd ../booklens2-backend
-npm install
-npm run dev
-```
-
-백엔드 서버는 `http://localhost:3000`에서 실행됩니다.
-
-### API 엔드포인트
-
-- **인증**: `/api/auth/*`
-- **책**: `/api/books/*`
-- **포스팅**: `/api/postings/*`
-- **독서 세션**: `/api/reading-sessions/*`
-
-자세한 내용은 `booklens2-backend/README.md`를 참고하세요.
-
-## 🌐 외부 API 설정
-
-### Google Books API
-
-1. [Google Cloud Console](https://console.cloud.google.com/) 접속
-2. 프로젝트 생성 및 Books API 활성화
-3. API 키 생성
-4. `.env.local`에 `VITE_GOOGLE_BOOKS_API_KEY` 설정
-
-### Kakao Map API
-
-1. [Kakao Developers](https://developers.kakao.com) 접속
-2. 애플리케이션 생성
-3. JavaScript 키 복사
-4. `.env.local`에 `VITE_KAKAO_MAP_KEY` 설정
-5. 플랫폼에 도메인 등록 (로컬: `http://localhost:5173`)
-
-## 📦 주요 기능
-
-- ✅ 책 검색 및 관리
-- ✅ 독서 진행 상황 추적
-- ✅ 완독 책 포스팅
-- ✅ 커뮤니티 피드
-- ✅ 지도에서 책 재고 확인
-- ✅ OAuth 로그인 (구글, 네이버)
-- ✅ Supabase 인증 지원
-
-## 🛠️ 기술 스택
-
-- **React 19** - UI 라이브러리
-- **Vite** - 빌드 도구
-- **React Router** - 라우팅
-- **Tailwind CSS** - 스타일링
-- **Supabase** - 인증 및 데이터베이스
-- **Express** - 백엔드 API (별도 프로젝트)
-
-## 📝 스크립트
-
-```bash
-# 개발 서버 실행
-npm run dev
-
-# 프로덕션 빌드
-npm run build
-
-# 빌드 미리보기
-npm run preview
-
-# 린트 검사
-npm run lint
-```
-
-## 🚀 배포 (Vercel)
-
-### 1. Vercel에 프로젝트 연결
-
-1. [Vercel](https://vercel.com)에 로그인
-2. "Add New Project" 클릭
-3. GitHub 저장소 선택
-
-### 2. 환경 변수 설정
-
-Vercel 대시보드에서 다음 환경 변수를 설정:
-
-- `VITE_API_BASE_URL` - 백엔드 API URL
-- `VITE_SUPABASE_URL` - Supabase URL (선택)
-- `VITE_SUPABASE_ANON_KEY` - Supabase Anon Key (선택)
-- `VITE_GOOGLE_BOOKS_API_KEY` - Google Books API 키
-- `VITE_KAKAO_MAP_KEY` - Kakao Map API 키
-
-### 3. 배포
-
-Git에 push하면 자동으로 배포됩니다.
-
-## 📚 참고 문서
-
-- [백엔드 README](../booklens2-backend/README.md)
-- [Supabase 문서](https://supabase.com/docs)
-- [Vite 문서](https://vitejs.dev)
